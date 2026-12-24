@@ -3,10 +3,16 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin,unauthorized } from "@/lib/admin";
 import { getWeeklySchedule,slotsForDate,durationMinutes,minutesOf } from "@/lib/availability";
 export const dynamic="force-dynamic";
+function minimumBookingDateTime(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(Date.now()+24*60*60*1000));
+ const value=(type:string)=>parts.find(p=>p.type===type)?.value??"";
+ return `${value("year")}-${value("month")}-${value("day")}T${value("hour") }:${value("minute")}`;
+}
+
 export async function GET(){if(!(await isAdmin()))return unauthorized();const rows=await prisma.booking.findMany({orderBy:[{date:"asc"},{time:"asc"}]});return NextResponse.json(rows.map(b=>({...b,price:b.pricePence/100})));}
 export async function POST(req:NextRequest){
  const b=await req.json(),name=String(b.name??"").trim(),phone=String(b.phone??"").trim(),registration=String(b.registration??"").replace(/\s/g,"").toUpperCase(),date=String(b.date??""),time=String(b.time??"");
- const today=new Date().toISOString().slice(0,10);
+ const earliest=minimumBookingDateTime();
  if(!name||name.length>100||!phone||phone.length>30||!/^[A-Z0-9]{2,8}$/.test(registration)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||date<today||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return NextResponse.json({error:"Please check your name, phone, registration, date and time."},{status:400});
  const service=await prisma.service.findFirst({where:{id:String(b.serviceId??""),active:true}});
  if(!service)return NextResponse.json({error:"That service is no longer available."},{status:400});
