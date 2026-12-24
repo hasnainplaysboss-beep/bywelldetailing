@@ -2,6 +2,6 @@
   "name":"bywell-detailing","version":"1.0.0","private":true,
   "scripts":{"dev":"next dev","build":"prisma generate && next build","start":"next start","lint":"next lint","db:migrate":"prisma migrate deploy","db:seed":"prisma db seed"},
   "dependencies":{"@prisma/client":"^6.2.1","next":"^14.2.15","react":"^18.3.1","react-dom":"^18.3.1","lucide-react":"^0.468.0"},
-  "devDependencies":{"@types/node":"^22.10.2","@types/react":"^18.3.18","@types/react-dom":"^18.3.5","prisma":"^6.2.1","typescript":"^5.7.2"},
+  "devDependencies":{"@types/node":"^22.10.2","@types/react":"^18.3.18","@types/react-dom":"^18.3.5","prisma":"^6.2.1","tsx":"^4.19.2","typescript":"^5.7.2"},
   "prisma":{"seed":"tsx prisma/seed.ts"}
 }
