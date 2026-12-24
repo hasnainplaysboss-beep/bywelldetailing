@@ -1,5 +1,5 @@
-import "./portfolio.css";
 "use client";
+import "./portfolio.css";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 type Photo={id:string;url:string;createdAt:string};
