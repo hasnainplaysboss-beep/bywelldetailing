@@ -13,7 +13,7 @@ export async function GET(){if(!(await isAdmin()))return unauthorized();const ro
 export async function POST(req:NextRequest){
  const b=await req.json(),name=String(b.name??"").trim(),phone=String(b.phone??"").trim(),registration=String(b.registration??"").replace(/\s/g,"").toUpperCase(),date=String(b.date??""),time=String(b.time??"");
  const earliest=minimumBookingDateTime();
- if(!name||name.length>100||!phone||phone.length>30||!/^[A-Z0-9]{2,8}$/.test(registration)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||date<today||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return NextResponse.json({error:"Please check your name, phone, registration, date and time."},{status:400});
+ if(!name||name.length>100||!phone||phone.length>30||!/^[A-Z0-9]{2,8}$/.test(registration)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||date+"T"+time<earliest||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return NextResponse.json({error:"Please check your name, phone, registration, date and time."},{status:400});
  const service=await prisma.service.findFirst({where:{id:String(b.serviceId??""),active:true}});
  if(!service)return NextResponse.json({error:"That service is no longer available."},{status:400});
  const needed=durationMinutes(service.duration),start=minutesOf(time),end=start+needed,schedule=await getWeeklySchedule();
