@@ -36,3 +36,8 @@ model Booking {
   updatedAt    DateTime @updatedAt
   @@index([date, status])
 }
+model Availability {
+  id        String   @id @default("default")
+  schedule  Json
+  updatedAt DateTime @updatedAt
+}
