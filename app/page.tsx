@@ -10,7 +10,7 @@ export default function Home(){
  const [services,setServices]=useState<Service[]>([]),[bookings,setBookings]=useState<Booking[]>([]);
  const [selected,setSelected]=useState<Service|null>(null),[date,setDate]=useState(""),[time,setTime]=useState(""),[booked,setBooked]=useState<string[]>([]),[availableTimes,setAvailableTimes]=useState<string[]>([]);
  const [details,setDetails]=useState({name:"",phone:"",registration:"",carMake:""}),[notice,setNotice]=useState(""),[success,setSuccess]=useState<Booking|null>(null),[busy,setBusy]=useState(false);
- const [calendarMonth,setCalendarMonth]=useState(()=>new Date(minDate+"T12:00:00"));
+ const [calendarMonth,setCalendarMonth]=useState(()=>new Date());
  const [adminOpen,setAdminOpen]=useState(false),[admin,setAdmin]=useState(false),[password,setPassword]=useState(""),[loginError,setLoginError]=useState("");
  const [newService,setNewService]=useState({name:"",description:"",price:"",duration:"1 hour"});
  const minDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
