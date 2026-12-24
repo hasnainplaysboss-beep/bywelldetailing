@@ -24,6 +24,7 @@ model Booking {
   service      Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   serviceName  String
   pricePence   Int
+  durationMinutes Int @default(60)
   date         String
   time         String
   slotKey      String?  @unique
