@@ -24,7 +24,7 @@ export async function POST(req:NextRequest){
     tx.booking.findMany({where:{date,status:"CONFIRMED",slotKey:{not:null}},select:{time:true,durationMinutes:true}}),
     tx.blockedSlot.findMany({where:{date}})
    ]);
-   const overlaps=existing.some(x=>start<minutesOf(x.time)+x.durationMinutes&&end>minutesOf(x.time))||blocks.some(x=>x.time===null||(start<minutesOf(x.time!) + 60&&end>minutesOf(x.time!)));
+   const overlaps=existing.some(x=>start<minutesOf(x.time)+x.durationMinutes&&end>minutesOf(x.time))||blocks.some(x=>x.time===null||(start<minutesOf(x.time!) + 30&&end>minutesOf(x.time!)));
    if(overlaps)throw new Error("SLOT_UNAVAILABLE");
    return tx.booking.create({data:{serviceId:service.id,serviceName:service.name,pricePence:service.pricePence,durationMinutes:needed,date,time,slotKey:date+"T"+time,name,phone,registration,carMake:String(b.carMake??"").slice(0,80)||null}});
   },{isolationLevel:"Serializable"});
