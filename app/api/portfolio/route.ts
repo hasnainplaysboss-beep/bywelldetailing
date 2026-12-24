@@ -26,22 +26,33 @@ export async function POST(request: NextRequest) {
   if (!(await isAdmin())) return unauthorized();
   if (!cloud() || !key() || !secret()) return NextResponse.json({error:"Cloudinary is not configured."},{status:503});
   const form = await request.formData();
-  const file = form.get("file");
-  if (!(file instanceof File)) return NextResponse.json({error:"Choose an image to upload."},{status:400});
-  if (!file.type.startsWith("image/")) return NextResponse.json({error:"Only image files can be uploaded."},{status:400});
-  if (file.size > 10*1024*1024) return NextResponse.json({error:"Each image must be 10MB or smaller."},{status:400});
-  const timestamp = String(Math.floor(Date.now()/1000));
-  const params = {folder:"bywell-detailing/portfolio",timestamp};
-  const body = new FormData();
-  body.set("file",file);
-  body.set("folder",params.folder);
-  body.set("timestamp",timestamp);
-  body.set("api_key",key()!);
-  body.set("signature",signature(params));
-  const response = await fetch("https://api.cloudinary.com/v1_1/"+cloud()+"/image/upload",{method:"POST",body});
-  const data = await response.json();
-  if (!response.ok) return NextResponse.json({error:data.error?.message??"Upload failed."},{status:502});
-  return NextResponse.json({id:data.public_id,url:data.secure_url});
+  const files = form.getAll("files").filter((item): item is File => item instanceof File);
+  const legacyFile = form.get("file");
+  if (files.length === 0 && legacyFile instanceof File) files.push(legacyFile);
+  if (files.length === 0) return NextResponse.json({error:"Choose at least one image to upload."},{status:400});
+  if (files.length > 20) return NextResponse.json({error:"Upload a maximum of 20 images at once."},{status:400});
+  const invalid = files.find(file => !file.type.startsWith("image/") || file.size > 10*1024*1024 || file.size === 0);
+  if (invalid) return NextResponse.json({error:!invalid.type.startsWith("image/")?"Only image files can be uploaded.":invalid.size>10*1024*1024?"Each image must be 10MB or smaller.":"One of the selected files is empty."},{status:400});
+  const results = await Promise.all(files.map(async file => {
+    try {
+      const timestamp = String(Math.floor(Date.now()/1000));
+      const params = {folder:"bywell-detailing/portfolio",timestamp};
+      const body = new FormData();
+      body.set("file",file);
+      body.set("folder",params.folder);
+      body.set("timestamp",timestamp);
+      body.set("api_key",key()!);
+      body.set("signature",signature(params));
+      const response = await fetch("https://api.cloudinary.com/v1_1/"+cloud()+"/image/upload",{method:"POST",body});
+      const data = await response.json();
+      if (!response.ok) return {name:file.name,success:false,error:data.error?.message??"Upload failed."};
+      return {name:file.name,success:true,id:data.public_id,url:data.secure_url};
+    } catch {
+      return {name:file.name,success:false,error:"Upload failed. Please try again."};
+    }
+  }));
+  const uploaded = results.filter(item => item.success);
+  return NextResponse.json({uploaded,results,failed:results.length-uploaded.length},{status:uploaded.length===0?502:200});
 }
 export async function DELETE(request: NextRequest) {
   if (!(await isAdmin())) return unauthorized();
