@@ -14,7 +14,7 @@ export async function GET(req:NextRequest){
  ]);
  const needed=durationMinutes(service?.duration??60);
  const fullDay=blocks.some(b=>b.time===null);
- const busy=[...rows.map(r=>({start:minutesOf(r.time),end:minutesOf(r.time)+r.durationMinutes})),...blocks.filter(b=>b.time!==null).map(b=>({start:minutesOf(b.time!),end:minutesOf(b.time!)+60}))];
+ const busy=[...rows.map(r=>({start:minutesOf(r.time),end:minutesOf(r.time)+r.durationMinutes})),...blocks.filter(b=>b.time!==null).map(b=>({start:minutesOf(b.time!),end:minutesOf(b.time!)+30}))];
  const times=fullDay?[]:slotsForDate(date,schedule,needed).filter(t=>{
   const start=minutesOf(t),end=start+needed;
   return !busy.some(b=>start<b.end&&end>b.start);
