@@ -41,3 +41,12 @@ model Availability {
   schedule  Json
   updatedAt DateTime @updatedAt
 }
+
+model BlockedSlot {
+  id        String   @id @default(cuid())
+  date      String
+  time      String?
+  reason    String   @default("External booking")
+  createdAt DateTime @default(now())
+  @@index([date])
+}
