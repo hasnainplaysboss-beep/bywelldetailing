@@ -1,0 +1,4 @@
+import {PrismaClient} from "@prisma/client";
+const prisma=new PrismaClient();
+async function main(){const rows=[{id:"mini-valet",name:"Mini Valet",description:"A freshen-up inside and out to get your car looking its best.",pricePence:2500,duration:"45 mins",sortOrder:0},{id:"full-valet",name:"Full Valet",description:"A thorough top-to-bottom clean for a beautifully refreshed finish.",pricePence:5500,duration:"2 hours",sortOrder:1},{id:"outside-clean",name:"Outside Clean",description:"A careful exterior wash and finish that brings back the shine.",pricePence:2000,duration:"30 mins",sortOrder:2}];for(const row of rows)await prisma.service.upsert({where:{id:row.id},update:{},create:row});}
+main().finally(()=>prisma.$disconnect());

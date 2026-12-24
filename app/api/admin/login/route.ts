@@ -1,0 +1,4 @@
+import { NextRequest,NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { issueAdminCookie } from "@/lib/admin";
+export async function POST(req:NextRequest){const configured=process.env.ADMIN_PASSWORD;if(!configured||configured.length<14||!process.env.AUTH_SECRET||process.env.AUTH_SECRET.length<32)return NextResponse.json({error:"Admin environment is not configured securely."},{status:503});const b=await req.json(),a=Buffer.from(String(b.password??"")),expected=Buffer.from(configured);if(a.length!==expected.length||!timingSafeEqual(a,expected))return NextResponse.json({error:"Incorrect password."},{status:401});const response=NextResponse.json({ok:true});issueAdminCookie(response);return response;}

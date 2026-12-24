@@ -1,0 +1,23 @@
+name: Bywell site checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/bywell
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/bywell
+          AUTH_SECRET: ci-only-secret-that-is-longer-than-32-characters
+          ADMIN_PASSWORD: ci-only-password-that-is-longer
