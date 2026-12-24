@@ -5,7 +5,7 @@ export const dynamic="force-dynamic";
 function minimumBookingDateTime(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(Date.now()+24*60*60*1000));
  const value=(type:string)=>parts.find(p=>p.type===type)?.value??"";
- return `${value("year")}-${value("month")}-${value("day")}T${value("hour") }:${value("minute")}`;
+ return `${value("year")}-${value("month")}-${value("day")}T${value("hour")}:${value("minute")}`;
 }
 
 export async function GET(req:NextRequest){
