@@ -1,0 +1,32 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model Service {
+ id String @id @default(cuid())
+ name String
+ description String @default("")
+ pricePence Int
+ duration String @default("1 hour")
+ active Boolean @default(true)
+ sortOrder Int @default(0)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ bookings Booking[]
+}
+model Booking {
+ id String @id @default(cuid())
+ serviceId String
+ service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+ serviceName String
+ pricePence Int
+ date String
+ time String
+ slotKey String? @unique
+ name String
+ phone String
+ registration String
+ carMake String?
+ status String @default("CONFIRMED")
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([date,status])
+}
