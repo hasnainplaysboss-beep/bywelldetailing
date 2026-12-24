@@ -15,9 +15,9 @@ export async function POST(req:NextRequest){
  if(time===null){
   if(bookings.length||blocks.length)return NextResponse.json({error:"That day already has bookings or a block. Remove them first if you need to block the whole day."},{status:409});
  }else{
-  const start=minutesOf(time),end=start+60;
+  const start=minutesOf(time),end=start+30;
   const overlapsBooking=bookings.some(x=>start<minutesOf(x.time)+x.durationMinutes&&end>minutesOf(x.time));
-  const overlapsBlock=blocks.some(x=>x.time===null||(start<minutesOf(x.time!)+60&&end>minutesOf(x.time!)));
+  const overlapsBlock=blocks.some(x=>x.time===null||(start<minutesOf(x.time!)+30&&end>minutesOf(x.time!)));
   if(overlapsBooking||overlapsBlock)return NextResponse.json({error:"That time overlaps an existing booking or block."},{status:409});
  }
  const row=await prisma.blockedSlot.create({data:{date,time,reason}});
